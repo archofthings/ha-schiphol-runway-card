@@ -1,7 +1,7 @@
 (function() {
   "use strict";
 
-  var VERSION = "1.1.0";
+  var VERSION = "1.2.0";
 
   // Collapsible console banner (expand to see details)
   console.groupCollapsed(
@@ -42,16 +42,27 @@
       line: [66.2,74.6, 78.9,60.2], labels: [["04",63.4,68.2],["22",81.8,66.6]] },
   ];
 
-  function defaultEntity(key) { return "sensor.schiphol_airport_eham_" + key; }
+  // Integration v1.12.0+ names runway sensors "<name>_<designator>", e.g. ..._kaagbaan_06_24.
+  function defaultEntity(rwy) {
+    return "sensor.schiphol_airport_eham_" + rwy.name.toLowerCase() + "_"
+      + rwy.designator.toLowerCase().replace("/", "_");
+  }
+  // Entity IDs created by integration versions before v1.12.0.
+  function oldEntities(rwy) {
+    var ids = ["sensor.schiphol_airport_eham_" + rwy.key];
+    if (rwy.legacy) ids.push("sensor.schiphol_airport_eham_" + rwy.legacy);
+    return ids;
+  }
 
-  // Explicit config (new or legacy key) wins; otherwise prefer the new default
-  // entity ID and fall back to the legacy one if only that exists.
+  // Explicit config (new or legacy key) wins; otherwise the new default entity ID,
+  // falling back to an older one if only that exists.
   function resolveEntity(rwy, ents, states) {
     if (ents[rwy.key]) return ents[rwy.key];
     if (rwy.legacy && ents[rwy.legacy]) return ents[rwy.legacy];
-    var def = defaultEntity(rwy.key);
-    if (rwy.legacy && states && !states[def] && states[defaultEntity(rwy.legacy)]) {
-      return defaultEntity(rwy.legacy);
+    var def = defaultEntity(rwy);
+    if (states && !states[def]) {
+      var old = oldEntities(rwy).filter(function(id) { return states[id]; })[0];
+      if (old) return old;
     }
     return def;
   }
@@ -460,7 +471,7 @@
       static getConfigElement() { return document.createElement("schiphol-runway-card-editor"); }
       static getStubConfig() {
         var ents = {};
-        for (var i = 0; i < RUNWAYS.length; i++) ents[RUNWAYS[i].key] = defaultEntity(RUNWAYS[i].key);
+        for (var i = 0; i < RUNWAYS.length; i++) ents[RUNWAYS[i].key] = defaultEntity(RUNWAYS[i]);
         return Object.assign({ type: "custom:schiphol-runway-card", entities: ents }, DEFAULTS);
       }
     }

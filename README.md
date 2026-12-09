@@ -88,17 +88,19 @@ inbound_color: green
 outbound_color: blue
 both_color: amber
 entities:
-  18r_36l_polderbaan: sensor.schiphol_airport_eham_18r_36l_polderbaan
-  18c_36c_zwanenburgbaan: sensor.schiphol_airport_eham_18c_36c_zwanenburgbaan
-  09_27_buitenveldertbaan: sensor.schiphol_airport_eham_09_27_buitenveldertbaan
-  18l_36r_aalsmeerbaan: sensor.schiphol_airport_eham_18l_36r_aalsmeerbaan
-  06_24_kaagbaan: sensor.schiphol_airport_eham_06_24_kaagbaan
-  04_22_oostbaan: sensor.schiphol_airport_eham_04_22_oostbaan
+  18r_36l_polderbaan: sensor.schiphol_airport_eham_polderbaan_18r_36l
+  18c_36c_zwanenburgbaan: sensor.schiphol_airport_eham_zwanenburgbaan_18c_36c
+  09_27_buitenveldertbaan: sensor.schiphol_airport_eham_buitenveldertbaan_09_27
+  18l_36r_aalsmeerbaan: sensor.schiphol_airport_eham_aalsmeerbaan_18l_36r
+  06_24_kaagbaan: sensor.schiphol_airport_eham_kaagbaan_06_24
+  04_22_oostbaan: sensor.schiphol_airport_eham_oostbaan_04_22
 ```
 
-The `entities` keys are fixed runway identifiers; map each to whatever sensor entity ID your integration created. If omitted, the card falls back to the default `sensor.schiphol_airport_eham_<key>` IDs.
+The `entities` keys are fixed runway identifiers; map each to whatever sensor entity ID your integration created. If omitted, the card uses the default IDs of integration v1.12.0+ (`sensor.schiphol_airport_eham_<name>_<runway>`, e.g. `..._kaagbaan_06_24`), and falls back to the older `sensor.schiphol_airport_eham_<key>` IDs if only those exist.
 
 > **Runway names corrected:** 09/27 is **Buitenveldertbaan** and 04/22 is **Oostbaan** (earlier versions had them swapped). Existing installs that still have `sensor.schiphol_airport_eham_09_27_oostbaan` / `..._04_22_buitenveldertbaan`, or card configs using the old `09_27_oostbaan` / `04_22_buitenveldertbaan` keys, keep working — the card picks up whichever exists.
+
+> **Integration v1.12.0 renamed the runway sensors** (`..._06_24_kaagbaan` → `..._kaagbaan_06_24`). Card v1.2.0+ finds both automatically. If your card config lists the old IDs under `entities`, update them or remove the `entities` map.
 
 ### Peak entities (optional overrides)
 
@@ -148,12 +150,12 @@ The card reads these entities (created by the integration):
 
 | Entity | Purpose |
 |--------|---------|
-| `sensor.schiphol_airport_eham_18r_36l_polderbaan` | Runway state |
-| `sensor.schiphol_airport_eham_18c_36c_zwanenburgbaan` | Runway state |
-| `sensor.schiphol_airport_eham_09_27_buitenveldertbaan` | Runway state |
-| `sensor.schiphol_airport_eham_18l_36r_aalsmeerbaan` | Runway state |
-| `sensor.schiphol_airport_eham_06_24_kaagbaan` | Runway state |
-| `sensor.schiphol_airport_eham_04_22_oostbaan` | Runway state |
+| `sensor.schiphol_airport_eham_polderbaan_18r_36l` | Runway state |
+| `sensor.schiphol_airport_eham_zwanenburgbaan_18c_36c` | Runway state |
+| `sensor.schiphol_airport_eham_buitenveldertbaan_09_27` | Runway state |
+| `sensor.schiphol_airport_eham_aalsmeerbaan_18l_36r` | Runway state |
+| `sensor.schiphol_airport_eham_kaagbaan_06_24` | Runway state |
+| `sensor.schiphol_airport_eham_oostbaan_04_22` | Runway state |
 | `sensor.schiphol_airport_eham_peak_time` | Peak status |
 | `binary_sensor.schiphol_airport_eham_inbound_peak` | Inbound peak boolean |
 | `binary_sensor.schiphol_airport_eham_outbound_peak` | Outbound peak boolean |
