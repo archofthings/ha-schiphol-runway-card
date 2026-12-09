@@ -19,7 +19,8 @@ A Home Assistant **Lovelace custom card** that displays a live SVG map of all si
 - **Airplane sprites** — a plane appears at the active end of each runway, pointing in the direction of traffic (green for landings, blue for departures)
 - **Runway chips** — a compact status grid below the map, per runway: name and number (*Polderbaan (18R/36L)*), status and heading (*Outbound · 36L*), and when it was last seen in use (*Last seen 2 min ago*, or *Inactive since 14:52* for an idle runway; `-` if unknown, needs Schiphol Runway Monitor v1.13.0+). Click a chip to open the sensor's more-info dialog
 - **Runway tooltips** — hover (or tap) a runway on the map to see its name
-- **Peak indicators** — inbound/outbound peak badges showing `until HH:MM` while active or `next HH:MM - HH:MM` when idle
+- **Responsive** — chip names stay on one line; the grid switches to 2 columns on cards narrower than 520 px
+- **Peak indicators** — inbound/outbound peak badges showing `until HH:MM` while active or `next HH:MM - HH:MM` when idle (on the integration's OpenSky estimate, which has no schedule: `active` / `no peak`)
 - **Theme-aware** — follows your Home Assistant light/dark theme automatically
 - **HA color palette** — choose runway colors from the native Home Assistant color picker
 - **Optional satellite background** — overlay the map on your own aerial image
@@ -123,7 +124,7 @@ The `entities` keys are fixed runway identifiers; map each to whatever sensor en
 | Blue (default) | Outbound — takeoffs |
 | Amber (default) | Both landings and takeoffs |
 
-Colors are chosen from the Home Assistant palette and adapt to your theme. Active runways glow, show their heading (e.g. `HDG 27`), and display an airplane pointing in the direction of traffic.
+Colors are chosen from the Home Assistant palette and adapt to your theme. Active runways glow, show their heading in the chip (e.g. `Inbound · 27`), and display an airplane pointing in the direction of traffic.
 
 The time in the card header is when the integration last fetched data (from the peak sensor's `last_fetched` attribute, integration v1.8.0+), not the current time. Peak "until" times are in Dutch local time, wherever you view the card from.
 
@@ -145,7 +146,7 @@ The card can render your runway overlay on top of an aerial/satellite image:
 | Requirement | Details |
 |-------------|---------|
 | Home Assistant | 2024.1+ |
-| Integration | [Schiphol Runway Monitor][integration-url] installed and configured |
+| Integration | [Schiphol Runway Monitor][integration-url] installed and configured; v1.13.0+ for the *Last seen* line, v1.14.0+ for peaks on the OpenSky estimate |
 
 The card reads these entities (created by the integration):
 
@@ -186,7 +187,7 @@ If your entity IDs differ, override them via the `entities` map in the card conf
 
 MIT — see [LICENSE](LICENSE).
 
-Runway geometry and airplane sprite derived from publicly available LVNL visualizations. Data sourced from [LVNL](https://www.lvnl.nl/) via [dutchplanespotters.nl](https://www.dutchplanespotters.nl/). Not affiliated with LVNL or Amsterdam Airport Schiphol.
+Runway geometry and airplane sprite derived from publicly available LVNL visualizations. Data sourced from [LVNL](https://www.lvnl.nl/) via [dutchplanespotters.nl](https://www.dutchplanespotters.nl/), or estimated from [The OpenSky Network](https://opensky-network.org) by the integration. Not affiliated with LVNL, OpenSky or Amsterdam Airport Schiphol.
 
 [hacs-badge]: https://img.shields.io/badge/HACS-Custom-41BDF5.svg
 [hacs-url]: https://hacs.xyz
