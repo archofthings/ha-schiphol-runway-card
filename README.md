@@ -17,7 +17,8 @@ A Home Assistant **Lovelace custom card** that displays a live SVG map of all si
 - **Accurate SVG runway map** — all six runways drawn with real LVNL geometry
 - **Live color coding** — each runway colors automatically as its sensor changes
 - **Airplane sprites** — a plane appears at the active end of each runway, pointing in the direction of traffic (green for landings, blue for departures)
-- **Runway chips** — a compact status grid below the map; click any chip to open the sensor's more-info dialog
+- **Runway chips** — a compact status grid below the map, per runway: name and number (*Polderbaan (18R/36L)*), status and heading (*Outbound · 36L*), and when it was last seen in use (*Last seen 2 min ago*, or *Inactive since 14:52* for an idle runway; `-` if unknown, needs Schiphol Runway Monitor v1.13.0+). Click a chip to open the sensor's more-info dialog
+- **Runway tooltips** — hover a runway on the map to see its name
 - **Peak indicators** — inbound/outbound peak badges showing `until HH:MM` while active or `next HH:MM - HH:MM` when idle
 - **Theme-aware** — follows your Home Assistant light/dark theme automatically
 - **HA color palette** — choose runway colors from the native Home Assistant color picker

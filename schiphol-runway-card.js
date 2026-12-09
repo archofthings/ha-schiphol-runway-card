@@ -1,7 +1,7 @@
 (function() {
   "use strict";
 
-  var VERSION = "1.2.0";
+  var VERSION = "1.3.0";
 
   // Collapsible console banner (expand to see details)
   console.groupCollapsed(
@@ -149,6 +149,21 @@
   }
   function hhmm(d) { return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
 
+  // Third chip line, from the integration's last_active attribute (v1.13.0+).
+  function lastSeenText(active, iso) {
+    var d = iso ? new Date(iso) : null;
+    if (!d || isNaN(d)) return "-";
+    var now = new Date();
+    if (active) {
+      var min = Math.floor((now - d) / 60000);
+      if (min < 1) return "Last seen just now";
+      if (min < 60) return "Last seen " + min + " min ago";
+    }
+    var sameDay = d.toDateString() === now.toDateString();
+    var when = (sameDay ? "" : d.toLocaleDateString(undefined, { day: "numeric", month: "short" }) + " ") + hhmm(d);
+    return (active ? "Last seen " : "Inactive since ") + when;
+  }
+
   function peakField(pkEnt, field) {
     if (!pkEnt || !pkEnt.attributes || !pkEnt.attributes.all_peaks) return [];
     return pkEnt.attributes.all_peaks
@@ -183,11 +198,11 @@
         var bothC = colorVar(this._config.both_color);
         this._inC = inC; this._outC = outC;
         this._colors = {
-          not_in_use: { line: "var(--disabled-text-color,#9aa5b1)", active:false, text:"not in use" },
-          unavailable:{ line: "var(--disabled-text-color,#9aa5b1)", active:false, dashed:true, text:"no data" },
-          inbound_and_outbound: { line: bothC, active:true, text:"landing + takeoff" },
-          inbound:    { line: inC,  active:true, text:"landing" },
-          outbound:   { line: outC, active:true, text:"takeoff" },
+          not_in_use: { line: "var(--disabled-text-color,#9aa5b1)", active:false, text:"Not in use" },
+          unavailable:{ line: "var(--disabled-text-color,#9aa5b1)", active:false, dashed:true, text:"No data" },
+          inbound_and_outbound: { line: bothC, active:true, text:"Inbound + outbound" },
+          inbound:    { line: inC,  active:true, text:"Inbound" },
+          outbound:   { line: outC, active:true, text:"Outbound" },
         };
 
         this._rendered = false;
@@ -235,7 +250,11 @@
               + ' style="fill:var(--secondary-text-color,#888)" font-family="monospace"'
               + ' font-size="3.2" font-weight="700" text-anchor="middle">' + lab[0] + '</text>';
           }).join("");
+          var tip = rwy.name + " (" + rwy.designator + ")";
           return '<g>'
+            + '<title>' + tip + '</title>'
+            + '<line x1="' + L[0] + '" y1="' + L[1] + '" x2="' + L[2] + '" y2="' + L[3] + '"'
+            + ' stroke="transparent" stroke-width="5" stroke-linecap="round" pointer-events="stroke"/>'
             + '<line id="rl-' + rwy.key + '"'
             + ' x1="' + L[0] + '" y1="' + L[1] + '" x2="' + L[2] + '" y2="' + L[3] + '"'
             + ' stroke-linecap="round"'
@@ -248,10 +267,9 @@
 
         var chipHTML = RUNWAYS.map(function(rwy) {
           return '<div class="chip" id="ch-' + rwy.key + '" title="Show details">'
-            + '<div class="cdes">' + rwy.designator + '</div>'
-            + '<div class="cnm">' + rwy.name + '</div>'
-            + '<div class="cst" id="cs-' + rwy.key + '">--</div>'
-            + '<div class="chdg" id="cd-' + rwy.key + '"></div>'
+            + '<div class="cdes">' + rwy.name + ' (' + rwy.designator + ')</div>'
+            + '<div class="cst"><span id="cs-' + rwy.key + '">--</span><span class="chdg" id="cd-' + rwy.key + '"></span></div>'
+            + '<div class="clast" id="cl-' + rwy.key + '">-</div>'
             + '</div>';
         }).join("");
 
@@ -274,16 +292,18 @@
           + '.upd{font-size:11px;color:var(--secondary-text-color,#727272)}'
           + '.map{padding:2px 6px 0;background:transparent}'
           + 'svg{display:block;width:100%;height:auto;border-radius:8px}'
-          + '.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px 8px 4px}'
+          + '.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px 8px 4px}'
           + '.chip{background:var(--secondary-background-color,#f5f5f5);'
           +   'border:1px solid var(--divider-color,#e0e0e0);border-radius:8px;padding:6px 8px;'
           +   'cursor:pointer;transition:background .4s,border-color .4s}'
           + '.chip:hover{filter:brightness(1.08)}'
-          + '.cdes{font-size:11px;font-weight:700;font-family:monospace;color:var(--primary-text-color,#212121)}'
-          + '.cnm{font-size:8px;color:var(--secondary-text-color,#727272);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}'
-          + '.cst{font-size:9px;font-weight:600;color:var(--secondary-text-color,#888);margin-top:2px}'
-          + '.chdg{font-size:8px;font-family:monospace;color:var(--secondary-text-color,#999)}'
-          + '@container (max-width:359px){.chips{grid-template-columns:repeat(2,1fr)}.cnm,.chdg{display:none}.peaks{flex-direction:column}}'
+          // name sized so the longest, Zwanenburgbaan (18C/36C) (~14.5 x font px), stays on one line
+          + '.cdes{font-size:min(11px,calc(2.2cqw - 1.9px));font-weight:700;color:var(--primary-text-color,#212121);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+          + '.cst{font-size:9px;font-weight:600;color:var(--secondary-text-color,#888);margin-top:2px;white-space:nowrap}'
+          + '.chdg{font-family:monospace}'
+          + '.clast{font-size:8px;color:var(--secondary-text-color,#999);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}'
+          + '@container (max-width:519px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.cdes{font-size:min(11px,calc(3.3cqw - 2px))}}'
+          + '@container (max-width:359px){.peaks{flex-direction:column}}'
           + '.peaks{display:flex;gap:6px;padding:0 8px 8px}'
           + '.pb{flex:1;display:flex;align-items:center;gap:6px;background:var(--secondary-background-color,#f5f5f5);'
           +   'border:1px solid var(--divider-color,#e0e0e0);border-radius:8px;padding:6px 10px;cursor:pointer;transition:background .4s,border-color .4s}'
@@ -419,9 +439,11 @@
             var parts = [];
             if (attrs.landing_heading) parts.push(attrs.landing_heading);
             if (attrs.takeoff_heading) parts.push(attrs.takeoff_heading);
-            cd.textContent = parts.length ? "HDG " + parts.join("/") : "";
+            cd.textContent = parts.length ? " \u00b7 " + parts.join("/") : "";
             cd.style.color = col.active ? col.line : "var(--secondary-text-color,#999)";
           }
+          var cl = sr.getElementById("cl-" + rwy.key);
+          if (cl) cl.textContent = state === "unavailable" ? "-" : lastSeenText(col.active, attrs.last_active);
         }
 
         var inEnt = states[this._peakIn], outEnt = states[this._peakOut], pkEnt = states[this._peakAll];
