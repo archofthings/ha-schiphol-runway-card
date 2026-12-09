@@ -1,7 +1,7 @@
 (function() {
   "use strict";
 
-  var VERSION = "1.3.0";
+  var VERSION = "1.3.1";
 
   // Collapsible console banner (expand to see details)
   console.groupCollapsed(
@@ -251,8 +251,7 @@
               + ' font-size="3.2" font-weight="700" text-anchor="middle">' + lab[0] + '</text>';
           }).join("");
           var tip = rwy.name + " (" + rwy.designator + ")";
-          return '<g>'
-            + '<title>' + tip + '</title>'
+          return '<g data-tip="' + tip + '">'
             + '<line x1="' + L[0] + '" y1="' + L[1] + '" x2="' + L[2] + '" y2="' + L[3] + '"'
             + ' stroke="transparent" stroke-width="5" stroke-linecap="round" pointer-events="stroke"/>'
             + '<line id="rl-' + rwy.key + '"'
@@ -290,7 +289,10 @@
           + '.hdr{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 4px}'
           + '.ttl{font-size:var(--ha-card-header-font-size,15px);font-weight:500}'
           + '.upd{font-size:11px;color:var(--secondary-text-color,#727272)}'
-          + '.map{padding:2px 6px 0;background:transparent}'
+          + '.map{position:relative;padding:2px 6px 0;background:transparent}'
+          + '.tip{position:absolute;display:none;pointer-events:none;white-space:nowrap;z-index:1;'
+          +   'font-size:12px;padding:3px 7px;border-radius:6px;'
+          +   'background:var(--primary-text-color,#212121);color:var(--card-background-color,#fff)}'
           + 'svg{display:block;width:100%;height:auto;border-radius:8px}'
           + '.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px 8px 4px}'
           + '.chip{background:var(--secondary-background-color,#f5f5f5);'
@@ -324,7 +326,7 @@
           +       '<text x="0" y="-1" text-anchor="middle" font-size="2.6" fill="var(--secondary-text-color,#888)" font-weight="bold">N</text>'
           +       '<line x1="0" y1="-3.4" x2="0" y2="-1" stroke="var(--secondary-text-color,#888)" stroke-width="0.6"/>'
           +     '</g>'
-          +   '</svg></div>'
+          +   '</svg><div class="tip" id="tip"></div></div>'
           +   (this._config.show_chips !== false ? '<div class="chips">' + chipHTML + '</div>' : '')
           +   (this._config.show_chips !== false
               ? '<div class="peaks">'
@@ -333,6 +335,24 @@
               + '</div>'
               : '')
           + '</div>';
+
+        // Runway name tooltip on hover (mouse) or tap (touch)
+        var map = this.shadowRoot.querySelector(".map");
+        var tipEl = this.shadowRoot.getElementById("tip");
+        var showTip = function(e) {
+          var g = e.target.closest && e.target.closest("g[data-tip]");
+          if (!g) { tipEl.style.display = "none"; return; }
+          var r = map.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+          tipEl.textContent = g.getAttribute("data-tip");
+          tipEl.style.top = (y + 14) + "px";
+          // keep it inside the card: open to the left on the right half
+          tipEl.style.left = x < r.width / 2 ? (x + 12) + "px" : "";
+          tipEl.style.right = x < r.width / 2 ? "" : (r.width - x + 12) + "px";
+          tipEl.style.display = "block";
+        };
+        map.addEventListener("pointermove", showTip);
+        map.addEventListener("pointerdown", showTip);
+        map.addEventListener("pointerleave", function() { tipEl.style.display = "none"; });
 
         // Click handlers: chips + peak badges open more-info
         var self = this;
